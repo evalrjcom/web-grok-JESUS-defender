@@ -83,8 +83,8 @@ function QuestionPage() {
         <section key={section.heading} className="mt-8 max-w-prose">
           <h2 className="font-serif text-2xl">{section.heading}</h2>
           <div className="mt-2 space-y-3 leading-relaxed">
-            {section.paragraphs.map((paragraph) => (
-              <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+            {section.paragraphs.map((paragraph, index) => (
+              <p key={`${section.heading}-${index}`}>{paragraph}</p>
             ))}
           </div>
         </section>

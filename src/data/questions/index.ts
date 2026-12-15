@@ -25,18 +25,34 @@ export function relatedQuestions(question: Question) {
     .filter((item): item is Question => Boolean(item));
 }
 
+function fold(value: string) {
+  return value.toLowerCase().replace(/['’`]/g, "");
+}
+
+function haystack(question: Question) {
+  return fold(
+    [
+      question.title,
+      question.heardAs,
+      question.means,
+      question.category,
+      question.sayFirst,
+      question.askThem,
+      ...question.tags,
+      ...question.commonGround,
+      ...question.avoid,
+      ...question.doNotSay,
+      ...question.scriptures.flatMap((item) => [item.ref, item.text]),
+      ...question.answer.flatMap((section) => [section.heading, ...section.paragraphs]),
+    ].join(" "),
+  );
+}
+
+const haystacks = new Map(questions.map((question) => [question.slug, haystack(question)]));
+
 export function questionMatches(question: Question, query: string) {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = fold(query).split(/\s+/).filter((word) => word.length > 1);
   if (words.length === 0) return true;
-  const hay = [
-    question.title,
-    question.heardAs,
-    question.means,
-    question.category,
-    question.sayFirst,
-    ...question.tags,
-  ]
-    .join(" ")
-    .toLowerCase();
+  const hay = haystacks.get(question.slug) ?? haystack(question);
   return words.every((word) => hay.includes(word));
 }

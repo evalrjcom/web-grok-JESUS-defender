@@ -127,7 +127,8 @@ function FallaciesPage() {
             <span className="text-sm text-muted">Paste a sentence — yours or theirs</span>
             <textarea
               value={draft}
-              onChange={(event) => setDraft(event.target.value)}
+              onChange={(event) => setDraft(event.target.value.slice(0, 2000))}
+              maxLength={2000}
               rows={5}
               placeholder="Write the line you are about to send, or the line you were sent."
               className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-3 text-base leading-relaxed outline-none"

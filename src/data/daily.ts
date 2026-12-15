@@ -30,8 +30,10 @@ export const dailyWords = [
 ];
 
 export function dailyWord(date = new Date()) {
-  const start = Date.UTC(date.getFullYear(), 0, 0);
-  const today = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  // UTC, not local: server render and the phone must pick the same line or React hydrates the wrong text.
+  const start = Date.UTC(date.getUTCFullYear(), 0, 0);
+  const today = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
   const day = Math.floor((today - start) / 86400000);
-  return dailyWords[((day % dailyWords.length) + dailyWords.length) % dailyWords.length];
+  const index = ((day % dailyWords.length) + dailyWords.length) % dailyWords.length;
+  return dailyWords[index] ?? dailyWords[0];
 }

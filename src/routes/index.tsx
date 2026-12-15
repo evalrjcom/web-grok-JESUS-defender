@@ -163,8 +163,8 @@ function Home() {
           <span className="hidden text-sm text-muted group-open:inline">Hide</span>
         </summary>
         <div className="mt-3 space-y-3 font-serif text-xl leading-snug">
-          {charge.map((paragraph) => (
-            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+          {charge.map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
           ))}
         </div>
         <p className="mt-3 text-sm text-muted">1 Peter 3:13–17, New King James Version.</p>

@@ -4,15 +4,19 @@ export type ScanHit = {
   severity: "pattern" | "posture";
 };
 
+const MAX_SCAN = 2000;
+
 const rules: { test: RegExp; fallacyId: string; note: string; severity: ScanHit["severity"] }[] = [
   {
-    test: /\b(moon god|all muslims are terrorists|all muslims are animals|you people are animals|raghead|towel\s?head|go back to your country|sand ?nigg)\b/i,
+    // No trailing \b on the last stem: a word boundary there missed the full slur after a short prefix.
+    test: /\b(moon god|all muslims are terrorists|all muslims are animals|you people are animals|ragheads?|towel\s?heads?|go back to your country|sand\s*nigg\w*)/i,
     fallacyId: "hasty-generalization",
     note: "This fails meekness before it fails logic. It lumps persons into a slur or a cartoon. Delete it. People are neighbors. A slur is not a defense of Jesus.",
     severity: "posture",
   },
   {
-    test: /\b(idiot|stupid|moron|brainwashed|sheeple|dumb|retarded)\b/i,
+    // "dumb" was dropped: it flagged ordinary lines ("a dumb question") that are not an attack on a person.
+    test: /\b(idiot|stupid|moron|brainwashed|sheeple|retarded)\b/i,
     fallacyId: "ad-hominem",
     note: "The sentence attacks a mind instead of a claim. If this was said to you, you are not free to return it.",
     severity: "pattern",
@@ -30,7 +34,8 @@ const rules: { test: RegExp; fallacyId: string; note: string; severity: ScanHit[
     severity: "pattern",
   },
   {
-    test: /\b(you only believe|raised (christian|muslim|that way)|because you were born|because your parents)\b/i,
+    // "born again" is ordinary Christian speech, not a genetic fallacy. The lookahead leaves that phrase alone.
+    test: /\b(you only believe|raised (christian|muslim|that way)|because you were born(?! again)|because your parents)\b/i,
     fallacyId: "genetic",
     note: "Origin is being used as if it settled truth. Ask whether the claim stands even after the biography is granted.",
     severity: "pattern",
@@ -42,19 +47,21 @@ const rules: { test: RegExp; fallacyId: string; note: string; severity: ScanHit[
     severity: "pattern",
   },
   {
-    test: /\beither\b.+\bor\b/i,
+    // Was any "either … or", which fired on "either John or Luke". Now only a fork aimed at "you", and only across a short gap.
+    test: /\beither you\b[\s\S]{0,180}\bor\b/i,
     fallacyId: "false-dilemma",
-    note: "“Either / or” may be hiding another door. Check before you accept the fork.",
+    note: "“Either you … or” may be hiding another door. Check before you accept the fork.",
     severity: "pattern",
   },
   {
-    test: /\b(no true|real christian|true muslim would never|true believer never)\b/i,
+    // "no true" alone matched "no true peace". Keep it to the group-redefinition shape.
+    test: /\b(no true (christian|muslim|believer|scotsman)|true muslim would never|true believer never)\b/i,
     fallacyId: "no-true-scotsman",
     note: "The group is being redefined so a counterexample cannot count. Ask how the group was defined in the first place.",
     severity: "pattern",
   },
   {
-    test: /\b((bible|qur'an|quran|koran) is true because)\b/i,
+    test: /\b((bible|qur['’]?an|quran|koran) is true because)\b/i,
     fallacyId: "circular",
     note: "A book’s claim about itself can be the start of trust, but as the only reason it leaves the other person outside the circle. Bring public reasons too.",
     severity: "pattern",
@@ -92,12 +99,13 @@ const rules: { test: RegExp; fallacyId: string; note: string; severity: ScanHit[
 ];
 
 export function scanLine(input: string): ScanHit[] {
-  const text = input.trim();
+  const text = input.trim().slice(0, MAX_SCAN);
   if (text.length < 12) return [];
   const hits: ScanHit[] = [];
   const seen = new Set<string>();
   for (const rule of rules) {
     if (seen.has(rule.fallacyId)) continue;
+    // Patterns stay non-global on purpose. A /g flag would make test() skip the next call via lastIndex.
     if (!rule.test.test(text)) continue;
     seen.add(rule.fallacyId);
     hits.push({ fallacyId: rule.fallacyId, note: rule.note, severity: rule.severity });

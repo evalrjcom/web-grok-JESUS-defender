@@ -101,8 +101,8 @@ function ArmorPage() {
           <span className="text-sm text-muted">KJV</span>
         </summary>
         <div className="mt-3 space-y-3 font-serif text-lg leading-relaxed">
-          {armorPassage.map((line) => (
-            <p key={line.slice(0, 28)}>{line}</p>
+          {armorPassage.map((line, index) => (
+            <p key={index}>{line}</p>
           ))}
         </div>
       </details>

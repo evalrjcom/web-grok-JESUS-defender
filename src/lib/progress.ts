@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { armorPieces } from "@/data/armor";
 
 export type Progress = {
   armorDay: string;
@@ -17,39 +18,58 @@ const empty: Progress = {
 };
 
 const KEY = "ready-defense-v1";
+const NOTE_LIMIT = 4000;
+const LIST_LIMIT = 80;
+const QUIZ_LIMIT = 40;
+const pieceIds = new Set(armorPieces.map((piece) => piece.id));
+
+function uniqueStrings(value: unknown, limit: number, allow?: Set<string>) {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const next: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string" || item.length === 0 || item.length > 120) continue;
+    if (allow && !allow.has(item)) continue;
+    if (seen.has(item)) continue;
+    seen.add(item);
+    next.push(item);
+    if (next.length >= limit) break;
+  }
+  return next;
+}
 
 function clean(parsed: Partial<Progress> | null): Progress {
-  if (!parsed) return empty;
+  if (!parsed || typeof parsed !== "object") return { ...empty, armorOn: [], saved: [], quiz: {} };
   const quiz: Record<string, string> = {};
-  if (parsed.quiz && typeof parsed.quiz === "object") {
-    for (const [k, v] of Object.entries(parsed.quiz)) {
-      if (typeof v === "string") quiz[k] = v;
+  if (parsed.quiz && typeof parsed.quiz === "object" && !Array.isArray(parsed.quiz)) {
+    for (const [key, value] of Object.entries(parsed.quiz)) {
+      if (typeof value !== "string" || key.length > 80 || value.length > 80) continue;
+      quiz[key] = value;
+      if (Object.keys(quiz).length >= QUIZ_LIMIT) break;
     }
   }
   return {
-    armorDay: typeof parsed.armorDay === "string" ? parsed.armorDay : "",
-    armorOn: Array.isArray(parsed.armorOn)
-      ? parsed.armorOn.filter((x): x is string => typeof x === "string")
-      : [],
-    saved: Array.isArray(parsed.saved)
-      ? parsed.saved.filter((x): x is string => typeof x === "string")
-      : [],
+    armorDay: typeof parsed.armorDay === "string" ? parsed.armorDay.slice(0, 10) : "",
+    // Unknown or repeated ids used to push the "n of 6" count past the real pieces.
+    armorOn: uniqueStrings(parsed.armorOn, pieceIds.size, pieceIds),
+    saved: uniqueStrings(parsed.saved, LIST_LIMIT),
     quiz,
-    note: typeof parsed.note === "string" ? parsed.note.slice(0, 4000) : "",
+    note: typeof parsed.note === "string" ? parsed.note.slice(0, NOTE_LIMIT) : "",
   };
 }
 
 function read(): Progress {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return empty;
-    return clean(JSON.parse(raw) as Partial<Progress>);
+    if (!raw) return { ...empty, armorOn: [], saved: [], quiz: {} };
+    const parsed = JSON.parse(raw) as Partial<Progress> | null;
+    return clean(parsed);
   } catch {
-    return empty;
+    return { ...empty, armorOn: [], saved: [], quiz: {} };
   }
 }
 
-let state: Progress = empty;
+let state: Progress = { ...empty, armorOn: [], saved: [], quiz: {} };
 const listeners = new Set<() => void>();
 
 if (typeof window !== "undefined") {
@@ -91,7 +111,7 @@ export function getSnapshot() {
   return state;
 }
 
-export function getServerSnapshot() {
+export function getServerSnapshot(): Progress {
   return empty;
 }
 
@@ -100,21 +120,27 @@ export function useProgress() {
 }
 
 export function toggleArmor(id: string) {
+  if (!pieceIds.has(id)) return;
   const day = todayKey();
   const current = state.armorDay === day ? state.armorOn : [];
-  const armorOn = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
+  const armorOn = current.includes(id) ? current.filter((piece) => piece !== id) : [...current, id];
   persist({ ...state, armorDay: day, armorOn });
 }
 
 export function toggleSaved(slug: string) {
+  if (!slug || slug.length > 120) return;
   const saved = state.saved.includes(slug)
-    ? state.saved.filter((x) => x !== slug)
-    : [...state.saved, slug];
+    ? state.saved.filter((item) => item !== slug)
+    : [...state.saved, slug].slice(0, LIST_LIMIT);
   persist({ ...state, saved });
 }
 
 export function answerQuiz(id: string, choice: string) {
-  persist({ ...state, quiz: { ...state.quiz, [id]: choice } });
+  if (!id || !choice || id.length > 80 || choice.length > 80) return;
+  const quiz = { ...state.quiz, [id]: choice };
+  const keys = Object.keys(quiz);
+  if (keys.length > QUIZ_LIMIT) delete quiz[keys[0]];
+  persist({ ...state, quiz });
 }
 
 export function resetQuiz() {
@@ -122,5 +148,5 @@ export function resetQuiz() {
 }
 
 export function setNote(note: string) {
-  persist({ ...state, note: note.slice(0, 4000) });
+  persist({ ...state, note: note.slice(0, NOTE_LIMIT) });
 }

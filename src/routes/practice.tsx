@@ -15,7 +15,23 @@ function PracticePage() {
   const [checks, setChecks] = useState<string[]>([]);
   const progress = useProgress();
   const scenario = scenarios[index];
-  const current = scenario.steps[Math.min(step, scenario.steps.length - 1)];
+  // A bad index or an empty script used to read .title off undefined and blank the page.
+  if (!scenario || scenario.steps.length === 0) {
+    return (
+      <div>
+        <PageHeader kicker="2 Timothy 2" title="Nothing to walk through yet." />
+      </div>
+    );
+  }
+  const safeStep = Math.min(step, scenario.steps.length - 1);
+  const current = scenario.steps[safeStep];
+  if (!current) {
+    return (
+      <div>
+        <PageHeader kicker="2 Timothy 2" title="Nothing to walk through yet." />
+      </div>
+    );
+  }
 
   function choose(next: number) {
     setIndex(next);
@@ -63,14 +79,14 @@ function PracticePage() {
 
       <section className="mt-4">
         <p className="text-sm text-muted tabular-nums">
-          Step {step + 1} of {scenario.steps.length}
+          Step {safeStep + 1} of {scenario.steps.length}
         </p>
         <h2 className="mt-1 font-serif text-3xl leading-tight">{current.title}</h2>
         <p className="mt-3 max-w-prose leading-relaxed">{current.body}</p>
         <div className="mt-4 flex gap-2">
           <button
             type="button"
-            disabled={step === 0}
+            disabled={safeStep === 0}
             onClick={() => setStep((value) => Math.max(0, value - 1))}
             className="min-h-11 rounded-full border border-line px-4 text-sm disabled:opacity-40"
           >
@@ -78,7 +94,7 @@ function PracticePage() {
           </button>
           <button
             type="button"
-            disabled={step >= scenario.steps.length - 1}
+            disabled={safeStep >= scenario.steps.length - 1}
             onClick={() => setStep((value) => Math.min(scenario.steps.length - 1, value + 1))}
             className="min-h-11 rounded-full bg-accent px-4 text-sm text-on-accent disabled:opacity-40"
           >
@@ -119,6 +135,7 @@ function PracticePage() {
           <textarea
             value={progress.note}
             onChange={(event) => setNote(event.target.value)}
+            maxLength={4000}
             rows={4}
             placeholder="A name to pray for. A sentence I will not say. A chapter we agreed to read."
             className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-3 text-base leading-relaxed outline-none"
