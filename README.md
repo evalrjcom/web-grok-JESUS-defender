@@ -19,4 +19,8 @@ It will not mock Muhammad, the Qur’an, or Muslim people. It will not hide what
 
 Notes you save stay in the browser on that device.
 
+## GitHub Pages
+
+`main` publishes a static copy to [evalrjcom.github.io/web-grok-JESUS-defender](https://evalrjcom.github.io/web-grok-JESUS-defender/). A refresh on a question still opens that question. Nothing is stored on the server.
+
 Scripture in the library is from the King James Version (public domain). The commissioning passage on the home screen is the New King James Version, as given for this work.
