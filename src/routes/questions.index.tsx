@@ -55,7 +55,7 @@ function QuestionsPage() {
               type="button"
               onClick={() => setCategory(item)}
               className={
-                "shrink-0 rounded-full border px-3 py-2 text-sm " +
+                "shrink-0 rounded-full border px-3 py-2 text-sm tone " +
                 (on ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
               }
             >
@@ -67,7 +67,7 @@ function QuestionsPage() {
           type="button"
           onClick={() => setOnlySaved((value) => !value)}
           className={
-            "shrink-0 rounded-full border px-3 py-2 text-sm " +
+            "shrink-0 rounded-full border px-3 py-2 text-sm tone " +
             (onlySaved ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
           }
         >
@@ -79,7 +79,7 @@ function QuestionsPage() {
         {visible.length} of {questions.length}
       </p>
 
-      <ul className="mt-3 space-y-3">
+      <ul key={`${category}-${onlySaved}-${query}`} className="rise-in mt-3 space-y-3">
         {visible.map((question) => {
           const saved = progress.saved.includes(question.slug);
           return (
@@ -97,7 +97,7 @@ function QuestionsPage() {
                   aria-pressed={saved}
                   aria-label={saved ? "Remove saved question" : "Save question"}
                   onClick={() => toggleSaved(question.slug)}
-                  className={"mt-1 flex size-11 items-center justify-center " + (saved ? "text-accent" : "text-muted")}
+                  className={"mt-1 flex size-11 items-center justify-center tone " + (saved ? "text-accent" : "text-muted")}
                 >
                   <Bookmark className="size-5" fill={saved ? "currentColor" : "none"} />
                 </button>

@@ -59,13 +59,97 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 180;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tone {
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform 180ms ease,
+      scale 180ms ease,
+      opacity 180ms ease;
+  }
+
+  .rise-in {
+    animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .arrive > * {
+    animation: rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .arrive > *:nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .arrive > *:nth-child(3) {
+    animation-delay: 80ms;
+  }
+
+  .arrive > *:nth-child(4) {
+    animation-delay: 120ms;
+  }
+
+  .arrive > *:nth-child(5) {
+    animation-delay: 160ms;
+  }
+
+  .arrive > *:nth-child(6) {
+    animation-delay: 200ms;
+  }
+
+  .arrive > *:nth-child(7) {
+    animation-delay: 240ms;
+  }
+
+  .arrive > *:nth-child(n + 8) {
+    animation-delay: 280ms;
+  }
+
+  .mark-draw {
+    stroke-dasharray: 180;
+    stroke-dashoffset: 180;
+    animation: draw 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .mark-draw-late {
+    animation-delay: 280ms;
+  }
+
+  details[open] > :not(summary) {
+    animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 

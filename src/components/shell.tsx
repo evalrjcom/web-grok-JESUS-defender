@@ -39,7 +39,9 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="content" className="mx-auto w-full max-w-3xl px-5 pt-6 pb-28">
-        {children}
+        <div key={path} className="arrive">
+          {children}
+        </div>
       </main>
       <nav className="dock fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg" aria-label="Primary">
         <ul className="mx-auto grid max-w-3xl grid-cols-5">
@@ -51,13 +53,20 @@ export function Shell({ children }: { children: ReactNode }) {
                 <Link
                   to={item.to}
                   className={
-                    "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs " +
+                    "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs tone " +
                     (active ? "text-accent" : "text-muted")
                   }
                   aria-current={active ? "page" : undefined}
                 >
                   <Icon className="size-5" strokeWidth={1.75} />
                   {item.label}
+                  <span
+                    aria-hidden="true"
+                    className={
+                      "absolute top-0 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-accent tone " +
+                      (active ? "scale-x-100" : "scale-x-0")
+                    }
+                  />
                 </Link>
               </li>
             );

@@ -41,7 +41,7 @@ function FallaciesPage() {
             type="button"
             onClick={() => setMode(id)}
             className={
-              "min-h-11 rounded-full border text-sm " +
+              "min-h-11 rounded-full border text-sm tone " +
               (mode === id ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
             }
           >
@@ -144,7 +144,7 @@ function FallaciesPage() {
               in the wording. Restate it fairly, then answer one point.
             </p>
           ) : (
-            <ul className="mt-4 space-y-3">
+            <ul className="rise-in mt-4 space-y-3">
               {hits.map((hit) => {
                 const fallacy = fallacyById[hit.fallacyId];
                 return (
@@ -160,7 +160,7 @@ function FallaciesPage() {
             </ul>
           )}
           {kinder ? (
-            <div className="mt-4 rounded-xl border border-line bg-surface px-4 py-4">
+            <div className="rise-in mt-4 rounded-xl border border-line bg-surface px-4 py-4">
               <p className="text-xs tracking-widest text-accent uppercase">Say it kinder</p>
               <p className="mt-2 leading-relaxed">{kinder}</p>
             </div>

@@ -62,8 +62,8 @@ function ArmorPage() {
                 </span>
                 <span
                   className={
-                    "flex size-8 shrink-0 items-center justify-center rounded-full border " +
-                    (on ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
+                    "flex size-8 shrink-0 items-center justify-center rounded-full border tone " +
+                    (on ? "scale-100 border-accent bg-accent text-on-accent" : "scale-90 border-line text-transparent")
                   }
                 >
                   <Check className="size-4" strokeWidth={2} />

@@ -63,7 +63,7 @@ function PracticePage() {
             type="button"
             onClick={() => choose(itemIndex)}
             className={
-              "shrink-0 rounded-full border px-3 py-2 text-sm " +
+              "shrink-0 rounded-full border px-3 py-2 text-sm tone " +
               (itemIndex === index ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
             }
           >
@@ -72,18 +72,20 @@ function PracticePage() {
         ))}
       </div>
 
-      <section className="mt-6 rounded-xl border border-line bg-surface px-4 py-4">
+      <section key={scenario.slug} className="rise-in mt-6 rounded-xl border border-line bg-surface px-4 py-4">
         <p className="text-xs tracking-widest text-muted uppercase">{scenario.who}</p>
         <blockquote className="mt-2 font-serif text-2xl leading-snug">{scenario.theirLine}</blockquote>
         <p className="mt-3 text-sm leading-relaxed text-muted">{scenario.aim}</p>
       </section>
 
       <section className="mt-4">
-        <p className="text-sm text-muted tabular-nums">
-          Step {safeStep + 1} of {scenario.steps.length}
-        </p>
-        <h2 className="mt-1 font-serif text-3xl leading-tight">{current.title}</h2>
-        <p className="mt-3 max-w-prose leading-relaxed">{current.body}</p>
+        <div key={`${scenario.slug}-${safeStep}`} className="rise-in">
+          <p className="text-sm text-muted tabular-nums">
+            Step {safeStep + 1} of {scenario.steps.length}
+          </p>
+          <h2 className="mt-1 font-serif text-3xl leading-tight">{current.title}</h2>
+          <p className="mt-3 max-w-prose leading-relaxed">{current.body}</p>
+        </div>
         <div className="mt-4 flex gap-2">
           <button
             type="button"

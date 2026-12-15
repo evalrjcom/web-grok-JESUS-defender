@@ -50,7 +50,7 @@ function QuestionPage() {
           aria-pressed={saved}
           aria-label={saved ? "Remove saved question" : "Save question"}
           onClick={() => toggleSaved(question.slug)}
-          className={"flex size-11 shrink-0 items-center justify-center " + (saved ? "text-accent" : "text-muted")}
+          className={"flex size-11 shrink-0 items-center justify-center tone " + (saved ? "text-accent" : "text-muted")}
         >
           <Bookmark className="size-5" fill={saved ? "currentColor" : "none"} />
         </button>
@@ -112,7 +112,7 @@ function QuestionPage() {
             aria-pressed={carried}
             onClick={() => toggleCarried(question.slug)}
             className={
-              "mt-3 min-h-11 rounded-full border px-4 text-sm " +
+              "mt-3 min-h-11 rounded-full border px-4 text-sm tone " +
               (carried ? "border-accent bg-accent text-on-accent" : "border-line")
             }
           >

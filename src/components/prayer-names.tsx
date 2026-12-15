@@ -37,7 +37,7 @@ export function PrayerNames() {
       ) : (
         <ul className="mt-3 space-y-2">
           {progress.prayers.map((person) => (
-            <li key={person.id} className="flex min-h-11 items-center justify-between gap-3">
+            <li key={person.id} className="rise-in flex min-h-11 items-center justify-between gap-3">
               <span className="font-serif text-xl">{person.name}</span>
               <button
                 type="button"
