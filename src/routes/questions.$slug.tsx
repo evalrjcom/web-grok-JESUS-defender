@@ -1,0 +1,147 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Bookmark } from "lucide-react";
+import { Scripture } from "@/components/scripture";
+import { getQuestion, questions, relatedQuestions } from "@/data/questions";
+import { toggleSaved, useProgress } from "@/lib/progress";
+
+export const Route = createFileRoute("/questions/$slug")({
+  component: QuestionPage,
+  head: ({ params }) => {
+    const question = getQuestion(params.slug);
+    return {
+      meta: [{ title: question ? `${question.title} — Ready Defense` : "Question — Ready Defense" }],
+    };
+  },
+});
+
+function QuestionPage() {
+  const { slug } = Route.useParams();
+  const question = getQuestion(slug);
+  const progress = useProgress();
+
+  if (!question) {
+    return (
+      <div>
+        <h1 className="font-serif text-4xl">That question is not in the library.</h1>
+        <Link to="/questions" className="mt-4 inline-flex min-h-11 items-center text-accent">
+          Back to the questions
+        </Link>
+      </div>
+    );
+  }
+
+  const saved = progress.saved.includes(question.slug);
+  const related = relatedQuestions(question);
+
+  return (
+    <article>
+      <Link to="/questions" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted">
+        <ArrowLeft className="size-4" />
+        All questions
+      </Link>
+      <p className="mt-3 text-xs font-semibold tracking-widest text-accent uppercase">{question.category}</p>
+      <div className="mt-2 flex items-start justify-between gap-3">
+        <h1 className="font-serif text-4xl leading-tight font-medium text-balance">{question.title}</h1>
+        <button
+          type="button"
+          aria-pressed={saved}
+          aria-label={saved ? "Remove saved question" : "Save question"}
+          onClick={() => toggleSaved(question.slug)}
+          className={"flex size-11 shrink-0 items-center justify-center " + (saved ? "text-accent" : "text-muted")}
+        >
+          <Bookmark className="size-5" fill={saved ? "currentColor" : "none"} />
+        </button>
+      </div>
+
+      <figure className="mt-6 rounded-xl border border-line bg-surface px-4 py-4">
+        <figcaption className="text-xs font-semibold tracking-widest text-muted uppercase">How it is often said</figcaption>
+        <blockquote className="mt-2 font-serif text-2xl leading-snug">{question.heardAs}</blockquote>
+      </figure>
+
+      <section className="mt-6 border-l-2 border-accent pl-4">
+        <h2 className="text-xs font-semibold tracking-widest text-accent uppercase">Say this first</h2>
+        <p className="mt-2 text-lg leading-relaxed">{question.sayFirst}</p>
+      </section>
+
+      <section className="mt-8 max-w-prose">
+        <h2 className="font-serif text-2xl">What they often mean</h2>
+        <p className="mt-2 leading-relaxed text-muted">{question.means}</p>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="font-serif text-2xl">Common ground</h2>
+        <ul className="mt-3 space-y-2">
+          {question.commonGround.map((item) => (
+            <li key={item} className="border-l border-line pl-3 leading-relaxed">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {question.answer.map((section) => (
+        <section key={section.heading} className="mt-8 max-w-prose">
+          <h2 className="font-serif text-2xl">{section.heading}</h2>
+          <div className="mt-2 space-y-3 leading-relaxed">
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section className="mt-8 space-y-4">
+        <h2 className="font-serif text-2xl">Scripture</h2>
+        {question.scriptures.map((item) => (
+          <Scripture key={item.ref} refText={item.ref} text={item.text} />
+        ))}
+      </section>
+
+      <section className="mt-8 rounded-xl border border-accent px-4 py-4">
+        <h2 className="text-xs font-semibold tracking-widest text-accent uppercase">A question to ask them</h2>
+        <p className="mt-2 font-serif text-2xl leading-snug">{question.askThem}</p>
+        <p className="mt-3 text-sm text-muted">Ask it, then be quiet. One reason is enough for a day.</p>
+      </section>
+
+      <section className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div>
+          <h2 className="font-serif text-2xl">Fallacies to avoid</h2>
+          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
+            {question.avoid.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="font-serif text-2xl">Leave this unsaid</h2>
+          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
+            {question.doNotSay.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {related.length > 0 ? (
+        <section className="mt-10">
+          <h2 className="font-serif text-2xl">Nearby</h2>
+          <ul className="mt-3 space-y-2">
+            {related.map((item) => (
+              <li key={item.slug}>
+                <Link to="/questions/$slug" params={{ slug: item.slug }} className="inline-flex min-h-11 items-center text-accent">
+                  {item.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <p className="mt-10 text-sm leading-relaxed text-muted">
+        A pastoral summary for conversation, not a substitute for the Scriptures. {questions.length} answers
+        are in this library. If a detail is disputed, slow down rather than bluff. KJV quotations are public
+        domain. The commissioning passage on the home screen is NKJV.
+      </p>
+    </article>
+  );
+}

@@ -1,0 +1,112 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Bookmark, Search } from "lucide-react";
+import { useMemo, useState } from "react";
+import { PageHeader } from "@/components/page-header";
+import { categories } from "@/data/types";
+import { questionMatches, questions } from "@/data/questions";
+import { toggleSaved, useProgress } from "@/lib/progress";
+
+export const Route = createFileRoute("/questions/")({
+  component: QuestionsPage,
+});
+
+function QuestionsPage() {
+  const progress = useProgress();
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string>("All");
+  const [onlySaved, setOnlySaved] = useState(false);
+
+  const visible = useMemo(() => {
+    return questions.filter((question) => {
+      if (category !== "All" && question.category !== category) return false;
+      if (onlySaved && !progress.saved.includes(question.slug)) return false;
+      return questionMatches(question, query);
+    });
+  }, [category, onlySaved, progress.saved, query]);
+
+  return (
+    <div>
+      <PageHeader
+        kicker="A reason"
+        title="Questions worth a meek answer."
+        lede="Each one states the objection fairly, names common ground, gives a reason, and tells you what not to say. Start with the fear you actually have."
+      />
+
+      <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3">
+        <Search className="size-4 text-muted" />
+        <span className="sr-only">Search questions</span>
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search: crucifixion, hell, grace…"
+          className="w-full bg-transparent py-3 text-base outline-none placeholder:text-muted"
+        />
+      </label>
+
+      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        {["All", ...categories].map((item) => {
+          const on = category === item;
+          return (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setCategory(item)}
+              className={
+                "shrink-0 rounded-full border px-3 py-2 text-sm " +
+                (on ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
+              }
+            >
+              {item}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setOnlySaved((value) => !value)}
+          className={
+            "shrink-0 rounded-full border px-3 py-2 text-sm " +
+            (onlySaved ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
+          }
+        >
+          Saved
+        </button>
+      </div>
+
+      <p className="mt-4 text-sm text-muted tabular-nums">
+        {visible.length} of {questions.length}
+      </p>
+
+      <ul className="mt-3 space-y-3">
+        {visible.map((question) => {
+          const saved = progress.saved.includes(question.slug);
+          return (
+            <li key={question.slug} className="rounded-xl border border-line">
+              <div className="flex items-start gap-2 px-4 py-4">
+                <Link to="/questions/$slug" params={{ slug: question.slug }} className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold tracking-widest text-accent uppercase">
+                    {question.category}
+                  </p>
+                  <h2 className="mt-1 font-serif text-2xl leading-tight">{question.title}</h2>
+                  <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{question.heardAs}</p>
+                </Link>
+                <button
+                  type="button"
+                  aria-pressed={saved}
+                  aria-label={saved ? "Remove saved question" : "Save question"}
+                  onClick={() => toggleSaved(question.slug)}
+                  className={"mt-1 flex size-11 items-center justify-center " + (saved ? "text-accent" : "text-muted")}
+                >
+                  <Bookmark className="size-5" fill={saved ? "currentColor" : "none"} />
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {visible.length === 0 ? (
+        <p className="mt-8 text-muted">Nothing matches. Try a plainer word, or clear the saved filter.</p>
+      ) : null}
+    </div>
+  );
+}

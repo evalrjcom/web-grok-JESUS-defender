@@ -1,0 +1,131 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { PageHeader } from "@/components/page-header";
+import { Scripture } from "@/components/scripture";
+import { heartCheck, scenarios } from "@/data/practice";
+import { setNote, useProgress } from "@/lib/progress";
+
+export const Route = createFileRoute("/practice")({
+  component: PracticePage,
+});
+
+function PracticePage() {
+  const [index, setIndex] = useState(0);
+  const [step, setStep] = useState(0);
+  const [checks, setChecks] = useState<string[]>([]);
+  const progress = useProgress();
+  const scenario = scenarios[index];
+  const current = scenario.steps[Math.min(step, scenario.steps.length - 1)];
+
+  function choose(next: number) {
+    setIndex(next);
+    setStep(0);
+  }
+
+  function toggle(item: string) {
+    setChecks((list) => (list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item]));
+  }
+
+  return (
+    <div>
+      <PageHeader
+        kicker="2 Timothy 2"
+        title="A shape, not a script."
+        lede="The Lord’s servant must not strive, but be gentle, able to teach, patient, correcting opponents with meekness — in case God grants repentance."
+      />
+
+      <Scripture
+        refText="Colossians 4:6 (KJV)"
+        text="Let your speech be alway with grace, seasoned with salt, that ye may know how ye ought to answer every man."
+      />
+
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
+        {scenarios.map((item, itemIndex) => (
+          <button
+            key={item.slug}
+            type="button"
+            onClick={() => choose(itemIndex)}
+            className={
+              "shrink-0 rounded-full border px-3 py-2 text-sm " +
+              (itemIndex === index ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
+            }
+          >
+            {item.title}
+          </button>
+        ))}
+      </div>
+
+      <section className="mt-6 rounded-xl border border-line bg-surface px-4 py-4">
+        <p className="text-xs tracking-widest text-muted uppercase">{scenario.who}</p>
+        <blockquote className="mt-2 font-serif text-2xl leading-snug">{scenario.theirLine}</blockquote>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{scenario.aim}</p>
+      </section>
+
+      <section className="mt-4">
+        <p className="text-sm text-muted tabular-nums">
+          Step {step + 1} of {scenario.steps.length}
+        </p>
+        <h2 className="mt-1 font-serif text-3xl leading-tight">{current.title}</h2>
+        <p className="mt-3 max-w-prose leading-relaxed">{current.body}</p>
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            disabled={step === 0}
+            onClick={() => setStep((value) => Math.max(0, value - 1))}
+            className="min-h-11 rounded-full border border-line px-4 text-sm disabled:opacity-40"
+          >
+            Back
+          </button>
+          <button
+            type="button"
+            disabled={step >= scenario.steps.length - 1}
+            onClick={() => setStep((value) => Math.min(scenario.steps.length - 1, value + 1))}
+            className="min-h-11 rounded-full bg-accent px-4 text-sm text-on-accent disabled:opacity-40"
+          >
+            Next step
+          </button>
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="font-serif text-3xl">Before you speak</h2>
+        <ul className="mt-3 space-y-2">
+          {heartCheck.map((item) => {
+            const on = checks.includes(item);
+            return (
+              <li key={item}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(item)}
+                  className="flex min-h-11 w-full items-start gap-3 rounded-xl border border-line px-3 py-3 text-left"
+                >
+                  <span
+                    className={
+                      "mt-0.5 size-4 shrink-0 rounded-full border " + (on ? "border-accent bg-accent" : "border-line")
+                    }
+                  />
+                  <span className="leading-relaxed">{item}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className="mt-8">
+        <label className="block">
+          <span className="font-serif text-2xl">What I want to remember</span>
+          <textarea
+            value={progress.note}
+            onChange={(event) => setNote(event.target.value)}
+            rows={4}
+            placeholder="A name to pray for. A sentence I will not say. A chapter we agreed to read."
+            className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-3 text-base leading-relaxed outline-none"
+          />
+        </label>
+        <p className="mt-2 text-sm text-muted">Kept on this device only.</p>
+      </section>
+    </div>
+  );
+}
