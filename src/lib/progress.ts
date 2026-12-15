@@ -1,12 +1,16 @@
 import { useSyncExternalStore } from "react";
 import { armorPieces } from "@/data/armor";
 
+export type Prayer = { id: string; name: string };
+
 export type Progress = {
   armorDay: string;
   armorOn: string[];
   saved: string[];
   quiz: Record<string, string>;
   note: string;
+  carried: string[];
+  prayers: Prayer[];
 };
 
 const empty: Progress = {
@@ -15,13 +19,20 @@ const empty: Progress = {
   saved: [],
   quiz: {},
   note: "",
+  carried: [],
+  prayers: [],
 };
 
 const KEY = "ready-defense-v1";
 const NOTE_LIMIT = 4000;
 const LIST_LIMIT = 80;
 const QUIZ_LIMIT = 40;
+const PRAYER_LIMIT = 30;
 const pieceIds = new Set(armorPieces.map((piece) => piece.id));
+
+function blank(): Progress {
+  return { ...empty, armorOn: [], saved: [], quiz: {}, carried: [], prayers: [] };
+}
 
 function uniqueStrings(value: unknown, limit: number, allow?: Set<string>) {
   if (!Array.isArray(value)) return [];
@@ -38,8 +49,26 @@ function uniqueStrings(value: unknown, limit: number, allow?: Set<string>) {
   return next;
 }
 
+function cleanPrayers(value: unknown): Prayer[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const next: Prayer[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const record = item as { id?: unknown; name?: unknown };
+    if (typeof record.id !== "string" || typeof record.name !== "string") continue;
+    const id = record.id.slice(0, 40);
+    const name = record.name.trim().replace(/\s+/g, " ").slice(0, 60);
+    if (!id || !name || seen.has(id)) continue;
+    seen.add(id);
+    next.push({ id, name });
+    if (next.length >= PRAYER_LIMIT) break;
+  }
+  return next;
+}
+
 function clean(parsed: Partial<Progress> | null): Progress {
-  if (!parsed || typeof parsed !== "object") return { ...empty, armorOn: [], saved: [], quiz: {} };
+  if (!parsed || typeof parsed !== "object") return blank();
   const quiz: Record<string, string> = {};
   if (parsed.quiz && typeof parsed.quiz === "object" && !Array.isArray(parsed.quiz)) {
     for (const [key, value] of Object.entries(parsed.quiz)) {
@@ -55,25 +84,41 @@ function clean(parsed: Partial<Progress> | null): Progress {
     saved: uniqueStrings(parsed.saved, LIST_LIMIT),
     quiz,
     note: typeof parsed.note === "string" ? parsed.note.slice(0, NOTE_LIMIT) : "",
+    carried: uniqueStrings(parsed.carried, LIST_LIMIT),
+    prayers: cleanPrayers(parsed.prayers),
   };
 }
 
 function read(): Progress {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { ...empty, armorOn: [], saved: [], quiz: {} };
+    if (!raw) return blank();
     const parsed = JSON.parse(raw) as Partial<Progress> | null;
     return clean(parsed);
   } catch {
-    return { ...empty, armorOn: [], saved: [], quiz: {} };
+    return blank();
   }
 }
 
-let state: Progress = { ...empty, armorOn: [], saved: [], quiz: {} };
+let state: Progress = blank();
 const listeners = new Set<() => void>();
+let noteTimer = 0;
+
+function writeStorage() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    /* private mode or a full disk should not crash a conversation aid */
+  }
+}
 
 if (typeof window !== "undefined") {
   state = read();
+  const flush = () => writeStorage();
+  window.addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush();
+  });
 }
 
 function emit() {
@@ -82,11 +127,8 @@ function emit() {
 
 function persist(next: Progress) {
   state = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state));
-  } catch {
-    /* private mode or a full disk should not crash a conversation aid */
-  }
+  if (typeof window !== "undefined") window.clearTimeout(noteTimer);
+  writeStorage();
   emit();
 }
 
@@ -148,5 +190,40 @@ export function resetQuiz() {
 }
 
 export function setNote(note: string) {
-  persist({ ...state, note: note.slice(0, NOTE_LIMIT) });
+  // Show the keystroke at once. Wait to touch disk so a sentence is one write, not one per letter.
+  state = { ...state, note: note.slice(0, NOTE_LIMIT) };
+  emit();
+  if (typeof window === "undefined") return;
+  window.clearTimeout(noteTimer);
+  noteTimer = window.setTimeout(writeStorage, 400);
+}
+
+export function toggleCarried(slug: string) {
+  if (!slug || slug.length > 120) return;
+  const carried = state.carried.includes(slug)
+    ? state.carried.filter((item) => item !== slug)
+    : [...state.carried, slug].slice(0, LIST_LIMIT);
+  persist({ ...state, carried });
+}
+
+export function addPrayer(name: string) {
+  const cleaned = name.trim().replace(/\s+/g, " ").slice(0, 60);
+  if (!cleaned) return;
+  if (state.prayers.some((person) => person.name.toLowerCase() === cleaned.toLowerCase())) return;
+  if (state.prayers.length >= PRAYER_LIMIT) return;
+  const id = newId();
+  persist({ ...state, prayers: [...state.prayers, { id, name: cleaned }] });
+}
+
+function newId() {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  } catch {
+    /* some browsers hide randomUUID outside a secure context */
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export function removePrayer(id: string) {
+  persist({ ...state, prayers: state.prayers.filter((person) => person.id !== id) });
 }

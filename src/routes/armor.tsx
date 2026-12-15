@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check, Crown, Footprints, ScrollText, Shield, ShieldCheck, Sword } from "lucide-react";
 import { armorPassage, armorPieces, standingPrayer } from "@/data/armor";
 import { PageHeader } from "@/components/page-header";
+import { PrayerNames } from "@/components/prayer-names";
 import { Scripture } from "@/components/scripture";
 import { armorWorn, toggleArmor, useProgress } from "@/lib/progress";
 
@@ -92,6 +93,7 @@ function ArmorPage() {
           Verse 18 is not a seventh decoration. It is how the armor is worn. Pray for the person you fear
           talking to, by name, before you talk about them.
         </p>
+        <PrayerNames />
         {ready ? <p className="mt-4 font-serif text-xl leading-snug">{standingPrayer}</p> : null}
       </section>
 

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/page-header";
+import { PrayerNames } from "@/components/prayer-names";
 import { Scripture } from "@/components/scripture";
 import { heartCheck, scenarios } from "@/data/practice";
 import { setNote, useProgress } from "@/lib/progress";
@@ -130,6 +131,14 @@ function PracticePage() {
       </section>
 
       <section className="mt-8">
+        <h2 className="font-serif text-2xl">Who I am praying for</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          The same names sit with the armor. Pray them before you answer them.
+        </p>
+        <PrayerNames />
+      </section>
+
+      <section className="mt-8">
         <label className="block">
           <span className="font-serif text-2xl">What I want to remember</span>
           <textarea
@@ -141,7 +150,7 @@ function PracticePage() {
             className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-3 text-base leading-relaxed outline-none"
           />
         </label>
-        <p className="mt-2 text-sm text-muted">Kept on this device only.</p>
+        <p className="mt-2 text-sm text-muted">Kept on this device. Saved shortly after you pause.</p>
       </section>
     </div>
   );

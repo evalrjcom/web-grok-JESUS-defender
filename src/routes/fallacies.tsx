@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { fallacies, fallacyById, quiz } from "@/data/fallacies";
 import { scanLine } from "@/data/scanner";
+import { softenLine } from "@/data/soften";
 import { answerQuiz, resetQuiz, useProgress } from "@/lib/progress";
 
 export const Route = createFileRoute("/fallacies")({
@@ -16,6 +17,7 @@ function FallaciesPage() {
   const [draft, setDraft] = useState("");
   const progress = useProgress();
   const hits = useMemo(() => scanLine(draft), [draft]);
+  const kinder = useMemo(() => softenLine(draft, hits), [draft, hits]);
   const marked = quiz.filter((item) => progress.quiz[item.id]).length;
 
   return (
@@ -157,6 +159,12 @@ function FallaciesPage() {
               })}
             </ul>
           )}
+          {kinder ? (
+            <div className="mt-4 rounded-xl border border-line bg-surface px-4 py-4">
+              <p className="text-xs tracking-widest text-accent uppercase">Say it kinder</p>
+              <p className="mt-2 leading-relaxed">{kinder}</p>
+            </div>
+          ) : null}
           <p className="mt-4 text-sm leading-relaxed text-muted">
             Possible patterns only. Context can change the verdict. Use this to slow down, not to score points.
             Naming a fallacy is not permission to sneer.

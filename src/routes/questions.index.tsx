@@ -42,6 +42,9 @@ function QuestionsPage() {
           className="w-full bg-transparent py-3 text-base outline-none placeholder:text-muted"
         />
       </label>
+      {query.trim().length > 0 && !query.trim().split(/\s+/).some((word) => word.length > 1) ? (
+        <p className="mt-2 text-sm text-muted">Type at least two letters.</p>
+      ) : null}
 
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
         {["All", ...categories].map((item) => {

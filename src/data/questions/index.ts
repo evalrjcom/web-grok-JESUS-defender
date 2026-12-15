@@ -51,7 +51,9 @@ function haystack(question: Question) {
 const haystacks = new Map(questions.map((question) => [question.slug, haystack(question)]));
 
 export function questionMatches(question: Question, query: string) {
-  const words = fold(query).split(/\s+/).filter((word) => word.length > 1);
+  const tokens = fold(query).split(/\s+/).filter(Boolean);
+  // One letter sits inside almost every sentence, so it is not a search.
+  const words = tokens.filter((word) => word.length > 1);
   if (words.length === 0) return true;
   const hay = haystacks.get(question.slug) ?? haystack(question);
   return words.every((word) => hay.includes(word));

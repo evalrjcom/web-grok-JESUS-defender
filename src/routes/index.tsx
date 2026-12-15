@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Shield, Scale, Footprints, MessageCircle } from "lucide-react";
 import { dailyWord } from "@/data/daily";
-import { questions } from "@/data/questions";
+import { meeknessFor, meeknessWeek } from "@/data/week";
 import { values } from "@/data/values";
 import { armorWorn, useProgress } from "@/lib/progress";
 
@@ -46,6 +46,7 @@ function Home() {
   const word = dailyWord();
   const progress = useProgress();
   const worn = armorWorn(progress).length;
+  const today = meeknessFor();
 
   return (
     <div className="space-y-10">
@@ -107,6 +108,43 @@ function Home() {
         </ol>
       </section>
 
+      <section>
+        <p className="text-xs font-semibold tracking-widest text-accent uppercase">This day</p>
+        <h2 className="mt-2 font-serif text-3xl">A week of meekness</h2>
+        <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted">
+          One piece, one question, then it repeats. A missed day is not a score.
+        </p>
+        <div className="mt-4 rounded-xl border border-line bg-surface px-4 py-4">
+          <p className="text-xs font-semibold tracking-widest text-accent uppercase">{today.item.day}</p>
+          <p className="mt-2 font-serif text-2xl leading-tight">{today.item.title}</p>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+            <Link
+              to="/questions/$slug"
+              params={{ slug: today.item.slug }}
+              className="inline-flex min-h-11 items-center text-sm text-accent"
+            >
+              Open the question
+            </Link>
+            {today.item.pieceId ? (
+              <Link to="/armor" className="inline-flex min-h-11 items-center text-sm text-accent">
+                Put on {today.item.piece}
+              </Link>
+            ) : (
+              <Link to="/practice" className="inline-flex min-h-11 items-center text-sm text-accent">
+                Pray a name
+              </Link>
+            )}
+          </div>
+        </div>
+        <ol className="mt-4 space-y-2 text-sm">
+          {meeknessWeek.map((item, index) => (
+            <li key={item.day} className={index === today.index ? "text-fg" : "text-muted"}>
+              {item.day}. {item.title}
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <section className="space-y-3">
         {doors.map((door) => {
           const Icon = door.icon;
@@ -152,7 +190,7 @@ function Home() {
           <li>We will steelman a view before we answer it.</li>
           <li>We would rather lose an argument than lose a person.</li>
           <li>We will not use “Allah is a moon god,” collective blame, or slurs. Those are not defenses.</li>
-          <li>{questions.length} prepared answers live on this device. None of them replaces prayer.</li>
+          <li>The prepared answers live on this device. None of them replaces prayer.</li>
         </ul>
       </section>
 

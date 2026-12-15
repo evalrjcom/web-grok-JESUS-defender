@@ -47,8 +47,8 @@ const rules: { test: RegExp; fallacyId: string; note: string; severity: ScanHit[
     severity: "pattern",
   },
   {
-    // Was any "either … or", which fired on "either John or Luke". Now only a fork aimed at "you", and only across a short gap.
-    test: /\beither you\b[\s\S]{0,180}\bor\b/i,
+    // "or you open John" is a choice of books, not a trap. Flag only a fork that condemns the person.
+    test: /\beither you\b[\s\S]{0,160}\bor you\s+(?:are|have|must|don'?t|cannot|can'?t|will|reject|hate|deny)\b/i,
     fallacyId: "false-dilemma",
     note: "“Either you … or” may be hiding another door. Check before you accept the fork.",
     severity: "pattern",

@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Bookmark } from "lucide-react";
 import { Scripture } from "@/components/scripture";
+import { Speak } from "@/components/speak";
 import { getQuestion, questions, relatedQuestions } from "@/data/questions";
-import { toggleSaved, useProgress } from "@/lib/progress";
+import { toggleCarried, toggleSaved, useProgress } from "@/lib/progress";
 
 export const Route = createFileRoute("/questions/$slug")({
   component: QuestionPage,
@@ -31,7 +32,9 @@ function QuestionPage() {
   }
 
   const saved = progress.saved.includes(question.slug);
+  const carried = progress.carried.includes(question.slug);
   const related = relatedQuestions(question);
+  const verse = question.scriptures[0];
 
   return (
     <article>
@@ -61,6 +64,7 @@ function QuestionPage() {
       <section className="mt-6 border-l-2 border-accent pl-4">
         <h2 className="text-xs font-semibold tracking-widest text-accent uppercase">Say this first</h2>
         <p className="mt-2 text-lg leading-relaxed">{question.sayFirst}</p>
+        <Speak text={question.sayFirst} label="Hear this line" />
       </section>
 
       <section className="mt-8 max-w-prose">
@@ -97,9 +101,30 @@ function QuestionPage() {
         ))}
       </section>
 
+      {verse ? (
+        <section className="mt-8 rounded-xl border border-line px-4 py-4">
+          <h2 className="font-serif text-2xl">The verse to carry</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            {verse.ref}. Say it until you no longer need the screen. Then mark it.
+          </p>
+          <button
+            type="button"
+            aria-pressed={carried}
+            onClick={() => toggleCarried(question.slug)}
+            className={
+              "mt-3 min-h-11 rounded-full border px-4 text-sm " +
+              (carried ? "border-accent bg-accent text-on-accent" : "border-line")
+            }
+          >
+            {carried ? "I can say this" : "I can’t say this yet"}
+          </button>
+        </section>
+      ) : null}
+
       <section className="mt-8 rounded-xl border border-accent px-4 py-4">
         <h2 className="text-xs font-semibold tracking-widest text-accent uppercase">A question to ask them</h2>
         <p className="mt-2 font-serif text-2xl leading-snug">{question.askThem}</p>
+        <Speak text={question.askThem} label="Hear the question" />
         <p className="mt-3 text-sm text-muted">Ask it, then be quiet. One reason is enough for a day.</p>
       </section>
 
