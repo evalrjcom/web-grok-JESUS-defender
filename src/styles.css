@@ -19,6 +19,7 @@
     color: var(--color-fg);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 4.5rem;
   }
 
   body {
@@ -92,6 +93,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
   .tone {
     transition:
       color 180ms ease,

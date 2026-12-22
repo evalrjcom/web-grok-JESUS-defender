@@ -53,8 +53,8 @@ export function Shell({ children }: { children: ReactNode }) {
                 <Link
                   to={item.to}
                   className={
-                    "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs tone " +
-                    (active ? "text-accent" : "text-muted")
+                    "relative mx-1 flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-xs tone " +
+                    (active ? "bg-surface text-accent" : "text-muted")
                   }
                   aria-current={active ? "page" : undefined}
                 >

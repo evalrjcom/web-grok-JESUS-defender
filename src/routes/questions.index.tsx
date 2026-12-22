@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bookmark, Search } from "lucide-react";
+import { Bookmark, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/page-header";
+import { meeknessFor } from "@/data/week";
 import { categories } from "@/data/types";
-import { questionMatches, questions } from "@/data/questions";
+import { getQuestion, questionMatches, questions } from "@/data/questions";
 import { toggleSaved, useProgress } from "@/lib/progress";
 
 export const Route = createFileRoute("/questions/")({
@@ -12,6 +13,8 @@ export const Route = createFileRoute("/questions/")({
 
 function QuestionsPage() {
   const progress = useProgress();
+  const today = meeknessFor();
+  const todayQuestion = getQuestion(today.item.slug);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("All");
   const [onlySaved, setOnlySaved] = useState(false);
@@ -32,16 +35,29 @@ function QuestionsPage() {
         lede="Each one states the objection fairly, names common ground, gives a reason, and tells you what not to say. Start with the fear you actually have."
       />
 
-      <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3">
-        <Search className="size-4 text-muted" />
-        <span className="sr-only">Search questions</span>
+      <div className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3">
+        <Search className="size-4 shrink-0 text-muted" />
+        <label htmlFor="question-search" className="sr-only">
+          Search questions
+        </label>
         <input
+          id="question-search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search: crucifixion, hell, grace…"
-          className="w-full bg-transparent py-3 text-base outline-none placeholder:text-muted"
+          className="min-w-0 flex-1 bg-transparent py-3 text-base placeholder:text-muted"
         />
-      </label>
+        {query ? (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label="Clear search"
+            className="flex size-11 items-center justify-center text-muted"
+          >
+            <X className="size-4" />
+          </button>
+        ) : null}
+      </div>
       {query.trim().length > 0 && !query.trim().split(/\s+/).some((word) => word.length > 1) ? (
         <p className="mt-2 text-sm text-muted">Type at least two letters.</p>
       ) : null}
@@ -78,6 +94,17 @@ function QuestionsPage() {
       <p className="mt-4 text-sm text-muted tabular-nums">
         {visible.length} of {questions.length}
       </p>
+
+      {todayQuestion && category === "All" && !onlySaved && query.trim() === "" ? (
+        <Link
+          to="/questions/$slug"
+          params={{ slug: todayQuestion.slug }}
+          className="mt-3 block rounded-xl border border-accent bg-surface px-4 py-4"
+        >
+          <p className="text-xs font-semibold tracking-widest text-accent uppercase">Today</p>
+          <h2 className="mt-1 font-serif text-2xl leading-tight">{todayQuestion.title}</h2>
+        </Link>
+      ) : null}
 
       <ul key={`${category}-${onlySaved}-${query}`} className="rise-in mt-3 space-y-3">
         {visible.map((question) => {

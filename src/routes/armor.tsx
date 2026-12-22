@@ -37,9 +37,19 @@ function ArmorPage() {
         text="For we wrestle not against flesh and blood, but against principalities, against powers, against the rulers of the darkness of this world, against spiritual wickedness in high places."
       />
 
-      <p className="mt-4 text-sm text-muted tabular-nums">
-        {worn.size} of {armorPieces.length} put on today
-      </p>
+      <div className="mt-4 flex items-center gap-3">
+        <span className="flex gap-1" aria-hidden="true">
+          {armorPieces.map((piece) => (
+            <span
+              key={piece.id}
+              className={"h-1.5 w-6 rounded-full " + (worn.has(piece.id) ? "bg-accent" : "bg-line")}
+            />
+          ))}
+        </span>
+        <p className="text-sm text-muted tabular-nums">
+          {worn.size} of {armorPieces.length} today
+        </p>
+      </div>
 
       <ul className="mt-6 space-y-3">
         {armorPieces.map((piece) => {
@@ -47,41 +57,50 @@ function ArmorPage() {
           const on = worn.has(piece.id);
           return (
             <li key={piece.id} className="rounded-xl border border-line bg-surface">
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggleArmor(piece.id)}
-                className="flex w-full items-center gap-3 px-4 py-4 text-left"
-              >
-                <Icon className="size-5 shrink-0 text-accent" strokeWidth={1.75} />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-serif text-2xl leading-tight">
-                    {piece.piece} of {piece.name.toLowerCase()}
-                  </span>
-                  <span className="text-sm text-muted">{piece.reference}</span>
-                </span>
-                <span
-                  className={
-                    "flex size-8 shrink-0 items-center justify-center rounded-full border tone " +
-                    (on ? "scale-100 border-accent bg-accent text-on-accent" : "scale-90 border-line text-transparent")
-                  }
+              <div className="flex items-stretch">
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggleArmor(piece.id)}
+                  className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
                 >
-                  <Check className="size-4" strokeWidth={2} />
-                </span>
-              </button>
-              <div className="space-y-3 border-t border-line px-4 py-4 text-sm leading-relaxed">
-                <p className="font-serif text-lg leading-snug text-fg italic">{piece.verse}</p>
-                <p>{piece.means}</p>
-                <p className="text-muted">{piece.notThis}</p>
-                <ul className="space-y-2">
-                  {piece.putOn.map((step) => (
-                    <li key={step} className="border-l border-line pl-3">
-                      {step}
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-accent">{piece.kindness}</p>
+                  <Icon className="size-5 shrink-0 text-accent" strokeWidth={1.75} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-serif text-2xl leading-tight">
+                      {piece.piece} of {piece.name.toLowerCase()}
+                    </span>
+                    <span className="text-sm text-muted">{piece.reference}</span>
+                  </span>
+                  <span
+                    className={
+                      "flex size-8 shrink-0 items-center justify-center rounded-full border tone " +
+                      (on ? "scale-100 border-accent bg-accent text-on-accent" : "scale-90 border-line text-transparent")
+                    }
+                  >
+                    <Check className="size-4" strokeWidth={2} />
+                  </span>
+                </button>
               </div>
+              <details className="group border-t border-line">
+                <summary className="flex min-h-11 items-center justify-between px-4 text-sm text-muted">
+                  <span>How to wear it</span>
+                  <span className="group-open:hidden">Show</span>
+                  <span className="hidden group-open:inline">Hide</span>
+                </summary>
+                <div className="space-y-3 px-4 pb-4 text-sm leading-relaxed">
+                  <p className="font-serif text-lg leading-snug text-fg italic">{piece.verse}</p>
+                  <p>{piece.means}</p>
+                  <p className="text-muted">{piece.notThis}</p>
+                  <ul className="space-y-2">
+                    {piece.putOn.map((step) => (
+                      <li key={step} className="border-l border-line pl-3">
+                        {step}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-accent">{piece.kindness}</p>
+                </div>
+              </details>
             </li>
           );
         })}

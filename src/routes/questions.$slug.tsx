@@ -56,16 +56,34 @@ function QuestionPage() {
         </button>
       </div>
 
-      <figure className="mt-6 rounded-xl border border-line bg-surface px-4 py-4">
+      <section id="say" className="mt-5 scroll-mt-20 rounded-xl border border-line bg-surface px-4 py-4">
+        <h2 className="text-xs font-semibold tracking-widest text-accent uppercase">Say this first</h2>
+        <p className="mt-2 font-serif text-2xl leading-snug">{question.sayFirst}</p>
+        <Speak text={question.sayFirst} label="Hear this line" />
+      </section>
+
+      <section id="ask" className="mt-3 scroll-mt-20 rounded-xl border border-accent px-4 py-4">
+        <h2 className="text-xs font-semibold tracking-widest text-accent uppercase">Then ask, and wait</h2>
+        <p className="mt-2 font-serif text-2xl leading-snug">{question.askThem}</p>
+        <Speak text={question.askThem} label="Hear the question" />
+      </section>
+
+      <nav className="mt-4 flex gap-2 overflow-x-auto pb-1 text-sm" aria-label="On this answer">
+        <a href="#reason" className="shrink-0 rounded-full border border-line px-3 py-2">
+          The reason
+        </a>
+        <a href="#carry" className="shrink-0 rounded-full border border-line px-3 py-2">
+          A verse
+        </a>
+        <a href="#unsaid" className="shrink-0 rounded-full border border-line px-3 py-2">
+          Leave unsaid
+        </a>
+      </nav>
+
+      <figure className="mt-6 rounded-xl border border-line px-4 py-4">
         <figcaption className="text-xs font-semibold tracking-widest text-muted uppercase">How it is often said</figcaption>
         <blockquote className="mt-2 font-serif text-2xl leading-snug">{question.heardAs}</blockquote>
       </figure>
-
-      <section className="mt-6 border-l-2 border-accent pl-4">
-        <h2 className="text-xs font-semibold tracking-widest text-accent uppercase">Say this first</h2>
-        <p className="mt-2 text-lg leading-relaxed">{question.sayFirst}</p>
-        <Speak text={question.sayFirst} label="Hear this line" />
-      </section>
 
       <section className="mt-8 max-w-prose">
         <h2 className="font-serif text-2xl">What they often mean</h2>
@@ -83,6 +101,7 @@ function QuestionPage() {
         </ul>
       </section>
 
+      <div id="reason" className="scroll-mt-20">
       {question.answer.map((section) => (
         <section key={section.heading} className="mt-8 max-w-prose">
           <h2 className="font-serif text-2xl">{section.heading}</h2>
@@ -93,6 +112,7 @@ function QuestionPage() {
           </div>
         </section>
       ))}
+      </div>
 
       <section className="mt-8 space-y-4">
         <h2 className="font-serif text-2xl">Scripture</h2>
@@ -102,7 +122,7 @@ function QuestionPage() {
       </section>
 
       {verse ? (
-        <section className="mt-8 rounded-xl border border-line px-4 py-4">
+        <section id="carry" className="mt-8 scroll-mt-20 rounded-xl border border-line px-4 py-4">
           <h2 className="font-serif text-2xl">The verse to carry</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {verse.ref}. Say it until you no longer need the screen. Then mark it.
@@ -121,14 +141,7 @@ function QuestionPage() {
         </section>
       ) : null}
 
-      <section className="mt-8 rounded-xl border border-accent px-4 py-4">
-        <h2 className="text-xs font-semibold tracking-widest text-accent uppercase">A question to ask them</h2>
-        <p className="mt-2 font-serif text-2xl leading-snug">{question.askThem}</p>
-        <Speak text={question.askThem} label="Hear the question" />
-        <p className="mt-3 text-sm text-muted">Ask it, then be quiet. One reason is enough for a day.</p>
-      </section>
-
-      <section className="mt-8 grid gap-4 sm:grid-cols-2">
+      <section id="unsaid" className="mt-8 scroll-mt-20 grid gap-4 sm:grid-cols-2">
         <div>
           <h2 className="font-serif text-2xl">Fallacies to avoid</h2>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">

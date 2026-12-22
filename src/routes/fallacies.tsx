@@ -58,14 +58,21 @@ function FallaciesPage() {
               <p className="text-sm text-accent">{item.short}</p>
               <p className="mt-2 leading-relaxed">{item.definition}</p>
               <p className="mt-2 text-sm leading-relaxed text-muted">{item.why}</p>
-              <p className="mt-3 text-sm leading-relaxed">
-                <span className="text-muted">From outside: </span>
-                {item.fromOutside}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed">
-                <span className="text-muted">From inside the church: </span>
-                {item.fromInside}
-              </p>
+              <details className="group mt-3">
+                <summary className="flex min-h-11 items-center justify-between text-sm text-muted">
+                  <span>From both sides</span>
+                  <span className="group-open:hidden">Show</span>
+                  <span className="hidden group-open:inline">Hide</span>
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed">
+                  <span className="text-muted">From outside: </span>
+                  {item.fromOutside}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed">
+                  <span className="text-muted">From inside the church: </span>
+                  {item.fromInside}
+                </p>
+              </details>
               <p className="mt-3 text-sm leading-relaxed text-accent">{item.instead}</p>
             </li>
           ))}
@@ -133,7 +140,7 @@ function FallaciesPage() {
               maxLength={2000}
               rows={5}
               placeholder="Write the line you are about to send, or the line you were sent."
-              className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-3 text-base leading-relaxed outline-none"
+              className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-3 text-base leading-relaxed"
             />
           </label>
           {draft.trim().length < 12 ? (

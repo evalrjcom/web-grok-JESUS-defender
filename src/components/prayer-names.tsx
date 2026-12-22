@@ -21,7 +21,7 @@ export function PrayerNames() {
             onChange={(event) => setName(event.target.value.slice(0, 60))}
             maxLength={60}
             placeholder="Their name"
-            className="min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-base outline-none"
+            className="min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-base"
           />
         </label>
         <button

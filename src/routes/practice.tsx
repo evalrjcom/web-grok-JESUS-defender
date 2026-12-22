@@ -99,7 +99,7 @@ function PracticePage() {
             type="button"
             disabled={safeStep >= scenario.steps.length - 1}
             onClick={() => setStep((value) => Math.min(scenario.steps.length - 1, value + 1))}
-            className="min-h-11 rounded-full bg-accent px-4 text-sm text-on-accent disabled:opacity-40"
+            className="min-h-11 flex-1 rounded-full bg-accent px-4 text-sm text-on-accent disabled:opacity-40"
           >
             Next step
           </button>
@@ -149,7 +149,7 @@ function PracticePage() {
             maxLength={4000}
             rows={4}
             placeholder="A name to pray for. A sentence I will not say. A chapter we agreed to read."
-            className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-3 text-base leading-relaxed outline-none"
+            className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-3 text-base leading-relaxed"
           />
         </label>
         <p className="mt-2 text-sm text-muted">Kept on this device. Saved shortly after you pause.</p>
