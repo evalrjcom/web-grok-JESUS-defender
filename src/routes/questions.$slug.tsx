@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Bookmark } from "lucide-react";
 import { Scripture } from "@/components/scripture";
-import { Speak } from "@/components/speak";
+import { CopyLine, Speak } from "@/components/speak";
 import { getQuestion, questions, relatedQuestions } from "@/data/questions";
 import { toggleCarried, toggleSaved, useProgress } from "@/lib/progress";
 
@@ -59,22 +59,30 @@ function QuestionPage() {
       <section id="say" className="mt-5 scroll-mt-20 rounded-xl border border-line bg-surface px-4 py-4">
         <h2 className="text-xs font-semibold tracking-widest text-accent uppercase">Say this first</h2>
         <p className="mt-2 font-serif text-2xl leading-snug">{question.sayFirst}</p>
-        <Speak text={question.sayFirst} label="Hear this line" />
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Speak text={question.sayFirst} label="Hear this line" />
+          <CopyLine text={question.sayFirst} />
+        </div>
       </section>
 
       <section id="ask" className="mt-3 scroll-mt-20 rounded-xl border border-accent px-4 py-4">
         <h2 className="text-xs font-semibold tracking-widest text-accent uppercase">Then ask, and wait</h2>
         <p className="mt-2 font-serif text-2xl leading-snug">{question.askThem}</p>
-        <Speak text={question.askThem} label="Hear the question" />
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Speak text={question.askThem} label="Hear the question" />
+          <CopyLine text={question.askThem} />
+        </div>
       </section>
 
       <nav className="mt-4 flex gap-2 overflow-x-auto pb-1 text-sm" aria-label="On this answer">
         <a href="#reason" className="shrink-0 rounded-full border border-line px-3 py-2">
           The reason
         </a>
-        <a href="#carry" className="shrink-0 rounded-full border border-line px-3 py-2">
-          A verse
-        </a>
+        {verse ? (
+          <a href="#carry" className="shrink-0 rounded-full border border-line px-3 py-2">
+            A verse
+          </a>
+        ) : null}
         <a href="#unsaid" className="shrink-0 rounded-full border border-line px-3 py-2">
           Leave unsaid
         </a>

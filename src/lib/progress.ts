@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from "react";
 import { armorPieces } from "@/data/armor";
+import { heartCheck } from "@/data/heart";
+import { useSyncExternalStore } from "react";
 
 export type Prayer = { id: string; name: string };
 
@@ -11,6 +12,7 @@ export type Progress = {
   note: string;
   carried: string[];
   prayers: Prayer[];
+  ready: string[];
 };
 
 const empty: Progress = {
@@ -21,6 +23,7 @@ const empty: Progress = {
   note: "",
   carried: [],
   prayers: [],
+  ready: [],
 };
 
 const KEY = "ready-defense-v1";
@@ -29,9 +32,10 @@ const LIST_LIMIT = 80;
 const QUIZ_LIMIT = 40;
 const PRAYER_LIMIT = 30;
 const pieceIds = new Set(armorPieces.map((piece) => piece.id));
+const heartLines = new Set<string>(heartCheck);
 
 function blank(): Progress {
-  return { ...empty, armorOn: [], saved: [], quiz: {}, carried: [], prayers: [] };
+  return { ...empty, armorOn: [], saved: [], quiz: {}, carried: [], prayers: [], ready: [] };
 }
 
 function uniqueStrings(value: unknown, limit: number, allow?: Set<string>) {
@@ -68,7 +72,7 @@ function cleanPrayers(value: unknown): Prayer[] {
 }
 
 function clean(parsed: Partial<Progress> | null): Progress {
-  if (!parsed || typeof parsed !== "object") return blank();
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return blank();
   const quiz: Record<string, string> = {};
   if (parsed.quiz && typeof parsed.quiz === "object" && !Array.isArray(parsed.quiz)) {
     for (const [key, value] of Object.entries(parsed.quiz)) {
@@ -79,13 +83,14 @@ function clean(parsed: Partial<Progress> | null): Progress {
   }
   return {
     armorDay: typeof parsed.armorDay === "string" ? parsed.armorDay.slice(0, 10) : "",
-    // Unknown or repeated ids used to push the "n of 6" count past the real pieces.
     armorOn: uniqueStrings(parsed.armorOn, pieceIds.size, pieceIds),
     saved: uniqueStrings(parsed.saved, LIST_LIMIT),
     quiz,
     note: typeof parsed.note === "string" ? parsed.note.slice(0, NOTE_LIMIT) : "",
     carried: uniqueStrings(parsed.carried, LIST_LIMIT),
     prayers: cleanPrayers(parsed.prayers),
+    // Only the current checklist lines survive a rewrite of the copy.
+    ready: uniqueStrings(parsed.ready, heartLines.size, heartLines),
   };
 }
 
@@ -119,15 +124,25 @@ if (typeof window !== "undefined") {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flush();
   });
+  // Another tab wrote. Keep a note that has not reached disk yet.
+  window.addEventListener("storage", (event) => {
+    if (event.key !== KEY) return;
+    const remote = read();
+    if (noteTimer) remote.note = state.note;
+    state = remote;
+    emit();
+  });
 }
 
 function emit() {
-  for (const listener of listeners) listener();
+  // A listener may unsubscribe while we notify. Iterating the live Set skips the next one.
+  for (const listener of [...listeners]) listener();
 }
 
 function persist(next: Progress) {
   state = next;
   if (typeof window !== "undefined") window.clearTimeout(noteTimer);
+  noteTimer = 0;
   writeStorage();
   emit();
 }
@@ -169,12 +184,16 @@ export function toggleArmor(id: string) {
   persist({ ...state, armorDay: day, armorOn });
 }
 
+function toggleCapped(list: string[], slug: string) {
+  if (!slug || slug.length > 120) return list;
+  if (list.includes(slug)) return list.filter((item) => item !== slug);
+  // Append-then-slice dropped the new slug once the list was already full.
+  return [slug, ...list].slice(0, LIST_LIMIT);
+}
+
 export function toggleSaved(slug: string) {
   if (!slug || slug.length > 120) return;
-  const saved = state.saved.includes(slug)
-    ? state.saved.filter((item) => item !== slug)
-    : [...state.saved, slug].slice(0, LIST_LIMIT);
-  persist({ ...state, saved });
+  persist({ ...state, saved: toggleCapped(state.saved, slug) });
 }
 
 export function answerQuiz(id: string, choice: string) {
@@ -190,29 +209,31 @@ export function resetQuiz() {
 }
 
 export function setNote(note: string) {
-  // Show the keystroke at once. Wait to touch disk so a sentence is one write, not one per letter.
   state = { ...state, note: note.slice(0, NOTE_LIMIT) };
   emit();
   if (typeof window === "undefined") return;
   window.clearTimeout(noteTimer);
-  noteTimer = window.setTimeout(writeStorage, 400);
+  noteTimer = window.setTimeout(() => {
+    noteTimer = 0;
+    writeStorage();
+  }, 400);
 }
 
 export function toggleCarried(slug: string) {
   if (!slug || slug.length > 120) return;
-  const carried = state.carried.includes(slug)
-    ? state.carried.filter((item) => item !== slug)
-    : [...state.carried, slug].slice(0, LIST_LIMIT);
-  persist({ ...state, carried });
+  persist({ ...state, carried: toggleCapped(state.carried, slug) });
 }
 
-export function addPrayer(name: string) {
+export type PrayerResult = "added" | "duplicate" | "full" | "empty";
+
+export function addPrayer(name: string): PrayerResult {
   const cleaned = name.trim().replace(/\s+/g, " ").slice(0, 60);
-  if (!cleaned) return;
-  if (state.prayers.some((person) => person.name.toLowerCase() === cleaned.toLowerCase())) return;
-  if (state.prayers.length >= PRAYER_LIMIT) return;
+  if (!cleaned) return "empty";
+  if (state.prayers.some((person) => person.name.toLowerCase() === cleaned.toLowerCase())) return "duplicate";
+  if (state.prayers.length >= PRAYER_LIMIT) return "full";
   const id = newId();
   persist({ ...state, prayers: [...state.prayers, { id, name: cleaned }] });
+  return "added";
 }
 
 function newId() {
@@ -226,4 +247,10 @@ function newId() {
 
 export function removePrayer(id: string) {
   persist({ ...state, prayers: state.prayers.filter((person) => person.id !== id) });
+}
+
+export function toggleReady(line: string) {
+  if (!heartLines.has(line)) return;
+  const ready = state.ready.includes(line) ? state.ready.filter((item) => item !== line) : [...state.ready, line];
+  persist({ ...state, ready });
 }

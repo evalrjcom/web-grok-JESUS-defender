@@ -26,6 +26,8 @@ function QuestionsPage() {
       return questionMatches(question, query);
     });
   }, [category, onlySaved, progress.saved, query]);
+  const showToday = Boolean(todayQuestion) && category === "All" && !onlySaved && query.trim() === "";
+  const listed = showToday ? visible.filter((question) => question.slug !== todayQuestion?.slug) : visible;
 
   return (
     <div>
@@ -43,8 +45,11 @@ function QuestionsPage() {
         <input
           id="question-search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => setQuery(event.target.value.slice(0, 80))}
           placeholder="Search: crucifixion, hell, grace…"
+          autoComplete="off"
+          autoCorrect="off"
+          enterKeyHint="search"
           className="min-w-0 flex-1 bg-transparent py-3 text-base placeholder:text-muted"
         />
         {query ? (
@@ -70,6 +75,7 @@ function QuestionsPage() {
               key={item}
               type="button"
               onClick={() => setCategory(item)}
+              aria-pressed={on}
               className={
                 "shrink-0 rounded-full border px-3 py-2 text-sm tone " +
                 (on ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
@@ -82,6 +88,7 @@ function QuestionsPage() {
         <button
           type="button"
           onClick={() => setOnlySaved((value) => !value)}
+          aria-pressed={onlySaved}
           className={
             "shrink-0 rounded-full border px-3 py-2 text-sm tone " +
             (onlySaved ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
@@ -107,7 +114,7 @@ function QuestionsPage() {
       ) : null}
 
       <ul key={`${category}-${onlySaved}-${query}`} className="rise-in mt-3 space-y-3">
-        {visible.map((question) => {
+        {listed.map((question) => {
           const saved = progress.saved.includes(question.slug);
           return (
             <li key={question.slug} className="rounded-xl border border-line">

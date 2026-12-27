@@ -1,13 +1,7 @@
 import type { Scenario } from "./types";
+import { heartCheck } from "./heart";
 
-export const heartCheck = [
-  "Have I prayed, or am I only armed with opinions?",
-  "Can I say their view in words they would sign?",
-  "Am I trying to win a person, or a point?",
-  "Is my conscience clear toward them?",
-  "Am I willing to be quiet after one reason?",
-  "Do I remember that flesh and blood is not the enemy?",
-];
+export { heartCheck };
 
 export const scenarios: Scenario[] = [
   {
@@ -152,7 +146,7 @@ export const scenarios: Scenario[] = [
       },
       {
         title: "When they ask for a reason, give a small one",
-        body: "The Christian God is not above suffering, commenting. He entered it. The cross does not explain their particular loss. It does say God keeps company with the crushed and will not let death be the last word.",
+        body: "The Christian God is not above suffering, commenting from a distance. He entered it. The cross does not explain their particular loss. It does say God keeps company with the crushed and will not let death be the last word.",
       },
       {
         title: "Pray a short prayer only if they want it",

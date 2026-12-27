@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { PrayerNames } from "@/components/prayer-names";
 import { Scripture } from "@/components/scripture";
 import { heartCheck, scenarios } from "@/data/practice";
-import { setNote, useProgress } from "@/lib/progress";
+import { setNote, toggleReady, useProgress } from "@/lib/progress";
 
 export const Route = createFileRoute("/practice")({
   component: PracticePage,
@@ -13,7 +13,6 @@ export const Route = createFileRoute("/practice")({
 function PracticePage() {
   const [index, setIndex] = useState(0);
   const [step, setStep] = useState(0);
-  const [checks, setChecks] = useState<string[]>([]);
   const progress = useProgress();
   const scenario = scenarios[index];
   // A bad index or an empty script used to read .title off undefined and blank the page.
@@ -37,10 +36,6 @@ function PracticePage() {
   function choose(next: number) {
     setIndex(next);
     setStep(0);
-  }
-
-  function toggle(item: string) {
-    setChecks((list) => (list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item]));
   }
 
   return (
@@ -99,9 +94,14 @@ function PracticePage() {
             type="button"
             disabled={safeStep >= scenario.steps.length - 1}
             onClick={() => setStep((value) => Math.min(scenario.steps.length - 1, value + 1))}
-            className="min-h-11 flex-1 rounded-full bg-accent px-4 text-sm text-on-accent disabled:opacity-40"
+            className={
+              "min-h-11 flex-1 rounded-full px-4 text-sm " +
+              (safeStep >= scenario.steps.length - 1
+                ? "border border-line text-muted"
+                : "bg-accent text-on-accent")
+            }
           >
-            Next step
+            {safeStep >= scenario.steps.length - 1 ? "End of this shape" : "Next step"}
           </button>
         </div>
       </section>
@@ -110,13 +110,13 @@ function PracticePage() {
         <h2 className="font-serif text-3xl">Before you speak</h2>
         <ul className="mt-3 space-y-2">
           {heartCheck.map((item) => {
-            const on = checks.includes(item);
+            const on = progress.ready.includes(item);
             return (
               <li key={item}>
                 <button
                   type="button"
                   aria-pressed={on}
-                  onClick={() => toggle(item)}
+                  onClick={() => toggleReady(item)}
                   className="flex min-h-11 w-full items-start gap-3 rounded-xl border border-line px-3 py-3 text-left"
                 >
                   <span
@@ -149,6 +149,7 @@ function PracticePage() {
             maxLength={4000}
             rows={4}
             placeholder="A name to pray for. A sentence I will not say. A chapter we agreed to read."
+            autoComplete="off"
             className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-3 text-base leading-relaxed"
           />
         </label>

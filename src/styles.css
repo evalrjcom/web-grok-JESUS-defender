@@ -158,6 +158,14 @@
   }
 }
 
+.topbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.sheet {
+  padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+}
+
 .dock {
   padding-bottom: calc(0.35rem + env(safe-area-inset-bottom, 0px));
 }

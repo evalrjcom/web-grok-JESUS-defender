@@ -105,7 +105,8 @@ export function scanLine(input: string): ScanHit[] {
   const seen = new Set<string>();
   for (const rule of rules) {
     if (seen.has(rule.fallacyId)) continue;
-    // Patterns stay non-global on purpose. A /g flag would make test() skip the next call via lastIndex.
+    // A future /g flag would skip the next sentence via lastIndex. Reset it every time.
+    rule.test.lastIndex = 0;
     if (!rule.test.test(text)) continue;
     seen.add(rule.fallacyId);
     hits.push({ fallacyId: rule.fallacyId, note: rule.note, severity: rule.severity });

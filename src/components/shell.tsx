@@ -27,8 +27,8 @@ export function Shell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-5">
+      <header className="topbar sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
+        <div className="mx-auto flex min-h-14 max-w-2xl items-center justify-between px-5">
           <Link to="/" className="flex min-h-11 items-center gap-2">
             <Mark className="size-7 text-accent" />
             <span className="font-serif text-xl leading-none">Ready Defense</span>
@@ -38,13 +38,13 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </header>
-      <main id="content" className="mx-auto w-full max-w-3xl px-5 pt-6 pb-28">
+      <main id="content" className="sheet mx-auto w-full max-w-2xl px-5 pt-6">
         <div key={path} className="arrive">
           {children}
         </div>
       </main>
       <nav className="dock fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg" aria-label="Primary">
-        <ul className="mx-auto grid max-w-3xl grid-cols-5">
+        <ul className="mx-auto grid max-w-2xl grid-cols-5">
           {nav.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.to, path);

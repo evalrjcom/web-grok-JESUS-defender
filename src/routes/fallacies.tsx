@@ -40,6 +40,7 @@ function FallaciesPage() {
             key={id}
             type="button"
             onClick={() => setMode(id)}
+            aria-pressed={mode === id}
             className={
               "min-h-11 rounded-full border text-sm tone " +
               (mode === id ? "border-accent bg-accent text-on-accent" : "border-line text-muted")
@@ -143,6 +144,9 @@ function FallaciesPage() {
               className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-3 text-base leading-relaxed"
             />
           </label>
+          {draft.length > 1600 ? (
+            <p className="mt-2 text-sm text-muted tabular-nums">{draft.length} of 2000 characters.</p>
+          ) : null}
           {draft.trim().length < 12 ? (
             <p className="mt-3 text-sm text-muted">Write a full sentence. Short phrases are not enough to judge.</p>
           ) : hits.length === 0 ? (
