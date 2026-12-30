@@ -21,7 +21,8 @@ export function softenLine(input: string, hits: ScanHit[]): string | null {
   if (hits.some((hit) => hit.severity === "posture")) {
     return "Delete that line. Do not polish a slur. Start with their name, then: “Help me understand what you mean.”";
   }
-  const body = input
+  const source = (typeof input === "string" ? input : "").slice(0, 2000);
+  const body = source
     .replace(/\b(idiots?|stupid|morons?|brainwashed|sheeple|retarded)\b/gi, "")
     .replace(/\s{2,}/g, " ")
     .replace(/\s+([,.!?])/g, "$1")

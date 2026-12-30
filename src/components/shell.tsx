@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Footprints, House, MessageCircle, Scale, Shield } from "lucide-react";
 import type { ReactNode } from "react";
 import { Mark } from "./mark";
+import { useStorageProblem } from "@/lib/progress";
 
 const nav = [
   { to: "/", label: "Home", icon: House },
@@ -18,6 +19,7 @@ function isActive(to: string, path: string) {
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
+  const storageProblem = useStorageProblem();
 
   return (
     <div className="min-h-screen bg-bg text-fg">
@@ -38,6 +40,11 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </header>
+      {storageProblem ? (
+        <p className="border-b border-line bg-surface px-5 py-2 text-center text-sm text-muted" role="status">
+          This device could not store that. It stays on the screen until you leave.
+        </p>
+      ) : null}
       <main id="content" className="sheet mx-auto w-full max-w-2xl px-5 pt-6">
         <div key={path} className="arrive">
           {children}

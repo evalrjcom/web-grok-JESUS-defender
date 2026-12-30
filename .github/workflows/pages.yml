@@ -14,8 +14,8 @@ concurrency:
 
 jobs:
   publish:
-    # A publish commit carries [skip ci] so it does not build again.
-    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    # workflow_dispatch has no head commit. A publish commit carries [skip ci].
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
       - run: node scripts/publish-pages-tree.mjs
       - name: Commit the static site
         run: |
-          git add assets __grok index.html 404.html .nojekyll favicon.svg og.jpg
+          git add -A -- assets __grok index.html 404.html .nojekyll favicon.svg og.jpg
           if git diff --cached --quiet; then
             echo "Static site already matches this build."
             exit 0
@@ -40,4 +40,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Publish the static site [skip ci]"
+          git pull --rebase origin main
           git push

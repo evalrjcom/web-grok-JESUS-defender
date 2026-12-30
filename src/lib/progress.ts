@@ -38,6 +38,15 @@ function blank(): Progress {
   return { ...empty, armorOn: [], saved: [], quiz: {}, carried: [], prayers: [], ready: [] };
 }
 
+function plainText(value: string, limit: number) {
+  // Control marks and bidi overrides are not names. They can spoof the row that follows.
+  return value
+    .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, limit);
+}
+
 function uniqueStrings(value: unknown, limit: number, allow?: Set<string>) {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
@@ -61,8 +70,8 @@ function cleanPrayers(value: unknown): Prayer[] {
     if (!item || typeof item !== "object") continue;
     const record = item as { id?: unknown; name?: unknown };
     if (typeof record.id !== "string" || typeof record.name !== "string") continue;
-    const id = record.id.slice(0, 40);
-    const name = record.name.trim().replace(/\s+/g, " ").slice(0, 60);
+    const id = plainText(record.id, 40);
+    const name = plainText(record.name, 60);
     if (!id || !name || seen.has(id)) continue;
     seen.add(id);
     next.push({ id, name });
@@ -76,7 +85,9 @@ function clean(parsed: Partial<Progress> | null): Progress {
   const quiz: Record<string, string> = {};
   if (parsed.quiz && typeof parsed.quiz === "object" && !Array.isArray(parsed.quiz)) {
     for (const [key, value] of Object.entries(parsed.quiz)) {
-      if (typeof value !== "string" || key.length > 80 || value.length > 80) continue;
+      // "__proto__" as a key is not a quiz id. Assigning it can change the object.
+      if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
+      if (typeof value !== "string" || key.length === 0 || key.length > 80 || value.length > 80) continue;
       quiz[key] = value;
       if (Object.keys(quiz).length >= QUIZ_LIMIT) break;
     }
@@ -108,12 +119,21 @@ function read(): Progress {
 let state: Progress = blank();
 const listeners = new Set<() => void>();
 let noteTimer = 0;
+let storageProblem = false;
 
 function writeStorage() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
+    if (storageProblem) {
+      storageProblem = false;
+      emit();
+    }
   } catch {
-    /* private mode or a full disk should not crash a conversation aid */
+    // Private mode and a full disk throw. The screen can still show the change.
+    if (!storageProblem) {
+      storageProblem = true;
+      emit();
+    }
   }
 }
 
@@ -124,11 +144,16 @@ if (typeof window !== "undefined") {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flush();
   });
-  // Another tab wrote. Keep a note that has not reached disk yet.
+  // clear() reports a null key. Ignoring it left this tab holding data the person had just erased,
+  // and the next save wrote it back.
   window.addEventListener("storage", (event) => {
-    if (event.key !== KEY) return;
-    const remote = read();
-    if (noteTimer) remote.note = state.note;
+    if (event.key !== null && event.key !== KEY) return;
+    const remote = event.key === null ? blank() : read();
+    if (noteTimer && event.key !== null) remote.note = state.note;
+    if (event.key === null) {
+      window.clearTimeout(noteTimer);
+      noteTimer = 0;
+    }
     state = remote;
     emit();
   });
@@ -176,6 +201,14 @@ export function useProgress() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+export function useStorageProblem() {
+  return useSyncExternalStore(
+    subscribe,
+    () => storageProblem,
+    () => false,
+  );
+}
+
 export function toggleArmor(id: string) {
   if (!pieceIds.has(id)) return;
   const day = todayKey();
@@ -209,7 +242,9 @@ export function resetQuiz() {
 }
 
 export function setNote(note: string) {
-  state = { ...state, note: note.slice(0, NOTE_LIMIT) };
+  // A non-string used to throw on .slice and drop the whole note field.
+  const text = typeof note === "string" ? note : "";
+  state = { ...state, note: text.slice(0, NOTE_LIMIT) };
   emit();
   if (typeof window === "undefined") return;
   window.clearTimeout(noteTimer);
@@ -227,7 +262,7 @@ export function toggleCarried(slug: string) {
 export type PrayerResult = "added" | "duplicate" | "full" | "empty";
 
 export function addPrayer(name: string): PrayerResult {
-  const cleaned = name.trim().replace(/\s+/g, " ").slice(0, 60);
+  const cleaned = plainText(typeof name === "string" ? name : "", 60);
   if (!cleaned) return "empty";
   if (state.prayers.some((person) => person.name.toLowerCase() === cleaned.toLowerCase())) return "duplicate";
   if (state.prayers.length >= PRAYER_LIMIT) return "full";

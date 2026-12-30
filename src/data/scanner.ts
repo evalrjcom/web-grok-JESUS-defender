@@ -99,7 +99,8 @@ const rules: { test: RegExp; fallacyId: string; note: string; severity: ScanHit[
 ];
 
 export function scanLine(input: string): ScanHit[] {
-  const text = input.trim().slice(0, MAX_SCAN);
+  // Callers can hand this a number or null from a bad paste. trim() would throw.
+  const text = (typeof input === "string" ? input : "").trim().slice(0, MAX_SCAN);
   if (text.length < 12) return [];
   const hits: ScanHit[] = [];
   const seen = new Set<string>();

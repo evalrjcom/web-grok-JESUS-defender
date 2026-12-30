@@ -27,6 +27,8 @@ export function Speak({ text, label }: { text: string; label: string }) {
         window.speechSynthesis.cancel();
         activeUtterance = null;
         activeId = null;
+        // Other Hear buttons on the page were still showing Stop.
+        notifySpeech();
       }
     };
   }, [id]);
@@ -65,7 +67,14 @@ export function Speak({ text, label }: { text: string; label: string }) {
     activeUtterance = utterance;
     activeId = id;
     notifySpeech();
-    synth.speak(utterance);
+    try {
+      synth.speak(utterance);
+    } catch {
+      // A thrown speak() used to leave the button on Stop with nothing playing.
+      activeUtterance = null;
+      activeId = null;
+      notifySpeech();
+    }
   }
 
   return (
