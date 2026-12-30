@@ -6,33 +6,38 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  publish:
+    # A publish commit carries [skip ci] so it does not build again.
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # npm ci rejects this lockfile on the runner. npm install still resolves it.
+      - run: npm install
       - run: npm run build:pages
         env:
           GITHUB_PAGES: "1"
           VITE_PAGES_BASE: /${{ github.event.repository.name }}/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist/client
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - run: node scripts/publish-pages-tree.mjs
+      - name: Commit the static site
+        run: |
+          git add assets __grok index.html 404.html .nojekyll favicon.svg og.jpg
+          if git diff --cached --quiet; then
+            echo "Static site already matches this build."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish the static site [skip ci]"
+          git push

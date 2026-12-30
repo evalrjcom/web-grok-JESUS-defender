@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Ready Defense">
+  <rect width="32" height="32" rx="7" fill="#121410"/>
+  <path
+    d="M16 5.2 L25 8.15 V15.4 C25 20.55 21.15 24.55 16 27.15 C10.85 24.55 7 20.55 7 15.4 V8.15 Z"
+    fill="none"
+    stroke="#ebe6da"
+    stroke-width="1.7"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M16 11.15 V20.35 M11.6 15.75 H20.4"
+    fill="none"
+    stroke="#9aaf86"
+    stroke-width="1.85"
+    stroke-linecap="square"
+  />
+</svg>
