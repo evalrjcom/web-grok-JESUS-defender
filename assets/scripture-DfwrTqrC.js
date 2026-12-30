@@ -1,1 +1,0 @@
-import{f as e}from"./index-CQHHh530.js";var t=e();function n({refText:e,text:n}){return(0,t.jsxs)(`figure`,{className:`border-l-2 border-accent py-1 pl-4`,children:[(0,t.jsx)(`blockquote`,{className:`font-serif text-xl leading-snug text-fg italic`,children:n}),(0,t.jsx)(`figcaption`,{className:`mt-2 text-sm text-muted`,children:e})]})}export{n as t};
